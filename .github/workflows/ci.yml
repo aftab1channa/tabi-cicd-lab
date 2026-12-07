@@ -1,0 +1,26 @@
+name: CI - Build and Test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t tabi-app:test .
+
+      - name: Run container and test
+        run: |
+          docker run -d --name test-app -p 8080:80 tabi-app:test
+          sleep 3
+          curl -f localhost:8080
+          docker logs test-app
+          docker stop test-app
+          docker rm test-app
